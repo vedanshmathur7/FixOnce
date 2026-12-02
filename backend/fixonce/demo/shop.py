@@ -22,6 +22,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import PlainTextResponse
 
 STORM_SECONDS = float(os.getenv("STORM_SECONDS", "20"))
 REQUESTS_PER_S = 40          # simulated checkout traffic
@@ -210,6 +211,35 @@ def metrics():
         "sale_mode": s["sale_mode"],
         "simulation": True,
     }
+
+
+@app.get("/prometheus", response_class=PlainTextResponse)
+def prometheus():
+    """The same simulated traffic in Prometheus text format, for a real Prometheus to scrape and alert on.
+    Counters only grow, as Prometheus expects; the alert rule computes the error ratio from them."""
+    _tick()
+    s, svc = STATE, STATE["service"]
+    lines = [
+        "# HELP shop_http_requests_total Simulated checkout requests (FixOnce demo shop SIMULATION).",
+        "# TYPE shop_http_requests_total counter",
+        f'shop_http_requests_total{{service="{svc}"}} {s["requests_total"]}',
+        "# HELP shop_http_errors_total Simulated checkout requests that failed with a 5xx.",
+        "# TYPE shop_http_errors_total counter",
+        f'shop_http_errors_total{{service="{svc}"}} {s["errors_total"]}',
+        "# HELP shop_db_pool_size Configured DB pool size per replica.",
+        "# TYPE shop_db_pool_size gauge",
+        f'shop_db_pool_size{{service="{svc}"}} {s["pool_size"]}',
+        "# HELP shop_replicas Running replicas.",
+        "# TYPE shop_replicas gauge",
+        f'shop_replicas{{service="{svc}"}} {s["replicas"]}',
+        "# HELP shop_memory_rss_bytes Worker resident memory.",
+        "# TYPE shop_memory_rss_bytes gauge",
+        f'shop_memory_rss_bytes{{service="{svc}"}} {_rss_mb() * 1024 * 1024}',
+        "# HELP shop_simulation 1: every number here comes from the demo shop simulation.",
+        "# TYPE shop_simulation gauge",
+        "shop_simulation 1",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 @app.get("/logs")
