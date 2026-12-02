@@ -6,3 +6,5 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+# Learning Curator: generated per run, may hold datapack ids and memory text
+curator/report.md

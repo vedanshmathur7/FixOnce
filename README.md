@@ -226,6 +226,43 @@ counts and the last masked log line. It is an application audit view, not a netw
 Telegram alerts need only a bot token ([Telegram guide](docs/telegram.md)); webhook alerts can be signed using
 `FIXONCE_WEBHOOK_SECRET`.
 
+## Learning Curator (merge duplicate lessons)
+
+Every incident writes a lesson, so the same failure piles up as many near-duplicate memories, and recall
+fills the context with copies. [`curator/`](curator) merges them into **one canonical lesson per failure**,
+with counts taken from the source memories: `pause_batch_job 8/8 times tried`, failures as `0/N`,
+escalations counted separately (an incident that never tried an action is counted as *not tried*, not as a
+failure), plus `seen_in_versions`, `first_seen`, `last_seen` and the source memory ids. There is no LLM, so
+every number traces back to a real memory. Embeddings are local (`all-MiniLM-L6-v2`), so no API cost.
+
+```bash
+python3 -m venv curator/.venv && source curator/.venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r curator/requirements.txt
+python -m curator --sweep      # dry run: reads MEKO_DATAPACK_ID, writes curator/report.md, changes nothing
+python -m curator --apply      # writes canonical lessons as NEW memories into MEKO_TARGET_DATAPACK_ID
+```
+
+- **Dry run by default.** Reads through `GET /api/v1/memories` (REST, read only); unpromoted memories only.
+- **`--apply` writes only to a separate datapack** (`MEKO_TARGET_DATAPACK_ID`, e.g. `fixonce-ops-curated`) and
+  refuses when it equals the source, so the original pack stays untouched and the same question can be asked
+  of both. It only calls `conversation_create` and `memory_add`; the client refuses any other tool, and there is
+  no code path to promote, edit or delete (promotion stays a manual step in the portal). Re-running is safe:
+  a cluster already written (same source ids) is skipped.
+- `report.md` shows, per cluster, the merged memories, an action table (worked / failed / tried / not tried)
+  and the context size before and after (estimated tokens, characters ÷ 4).
+- Try it without Meko: `python -m curator --from-file curator/tests/fixtures/memories.json --sweep`
+  (synthetic lessons). Tests: `python -m pytest -q curator/tests`.
+
+**Why the threshold is 0.85, and when to change it.** Clustering is agglomerative with *complete* linkage on
+cosine similarity, inside each service: every two lessons in a cluster must be at least this similar, so a chain
+of loosely related lessons can never merge, and two services never mix. The default, 0.85, is deliberately
+conservative. Merging two different failures would put one failure's fix under another's symptom, which is
+worse than leaving two copies. The cost is that it under-merges paraphrased lessons. On the synthetic fixture
+(18 lessons, 5 real failures, symptoms worded differently by the LLM), different failures were at most **0.61**
+similar and copies of one failure at least **0.71**: 0.85 gives 10 lessons, 0.70 gives exactly the 5 failures
+(~1,328 → ~343 tokens). `--sweep` prints that gap for your own data (lowest pair merged vs highest pair kept
+apart); pick a threshold inside it with `--threshold`.
+
 ## Checks and troubleshooting
 
 Run tests from `backend/`:
@@ -284,6 +321,8 @@ All runtime code ships in `backend/fixonce`:
 | `memory/`, `llm.py` | Meko connection and Gemini / built-in rules |
 | `main.py`, `web/index.html` | API and the single-file on-call page |
 | `demo/shop.py`, `cli.py` | Simulated shop and the `fixonce` command |
+
+Outside the package, [`curator/`](curator) is the Learning Curator (merges duplicate lessons; own requirements).
 
 ## Team and presentation
 

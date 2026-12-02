@@ -33,6 +33,7 @@ inside their own infra (mentor feedback: no third-party server sees their data).
 - `backend/fixonce/store.py`: incident store, in-memory; may move to YugabyteDB
 - `backend/fixonce/web/index.html`: the page judges see (shipped inside the package)
 - `backend/fixonce/__init__.py` (`configure`, `create_app`) and `cli.py`: the package's public surface
+- `curator/`: Learning Curator, outside the package (merges duplicate lessons into a separate datapack; never promotes or deletes)
 
 ## Rules
 - Python 3.11+, FastAPI, small files, plain words in anything a user sees.
