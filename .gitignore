@@ -9,3 +9,4 @@ dist/
 # Learning Curator: generated per run, may hold datapack ids and memory text
 curator/report.md
 curator/comparison.md
+curator/screenshots/
