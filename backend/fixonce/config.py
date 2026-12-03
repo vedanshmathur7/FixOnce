@@ -43,6 +43,11 @@ class Settings:
     # Bearer token Alertmanager must send. Empty = accept alerts only from private/loopback addresses
     alert_token: str = os.getenv("FIXONCE_ALERT_TOKEN", "")
 
+    # Apply a fix without waiting for a human, ONLY when team memory (Meko) matched this incident, says
+    # this exact action worked, never says it made things worse, the lesson is not stale, no team
+    # rule blocked anything, and it is the incident's first attempt. Anything else waits for a human.
+    auto_apply: bool = _bool("FIXONCE_AUTO_APPLY", "false")
+
     # Timings
     watch_interval_s: float = float(os.getenv("WATCH_INTERVAL_SECONDS", "3"))
     error_threshold: float = float(os.getenv("ERROR_THRESHOLD", "0.05"))

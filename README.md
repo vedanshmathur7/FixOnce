@@ -235,6 +235,14 @@ curl -X POST localhost:8000/chaos/db_pool   # the incident opens about 20 s late
 
 Prometheus is at http://localhost:9090 and Alertmanager at http://localhost:9093 (both localhost only).
 
+### Let memory apply the fix (optional)
+
+`FIXONCE_AUTO_APPLY=true` lets FixOnce apply a fix without waiting for the on-call, but only when team
+memory proves it. Meko must have matched this incident, say this exact fix worked, and never say it made
+things worse. The lesson must not be stale (the service version is unchanged), no team rule may have
+blocked a fix, and it must be the incident's first attempt. If any check fails, FixOnce waits for a human
+and writes the reason in the timeline. With Meko OFF, nothing is ever auto-applied.
+
 ## Data and privacy
 
 | Data | Destination |

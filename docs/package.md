@@ -97,6 +97,7 @@ from the repo root. The tests use a similar `PaymentsTarget` (`backend/tests/tes
 | `FIXONCE_PUBLIC_URL` | `http://localhost:8000` | The link put in alerts |
 | `FIXONCE_ALERT_SOURCE` | `watcher` | `prometheus` = Alertmanager opens incidents (`POST /alerts/alertmanager`) and the built-in watcher is off |
 | `FIXONCE_ALERT_TOKEN` | empty | Bearer token Alertmanager must send; empty = accept only loopback/private senders |
+| `FIXONCE_AUTO_APPLY` | `false` | Apply a fix without a human only when team memory matched, says this exact fix worked and never made things worse, the lesson is not stale, no rule blocked anything, and it is the first attempt |
 | `ERROR_THRESHOLD`, `WATCH_INTERVAL_SECONDS`, `CHECK_SECONDS`, `MAX_FIX_ATTEMPTS` | `0.05`, `3`, `8`, `3` | When to open an incident, how often to look, how long to check a fix, and how many tries before escalating |
 
 ## Not done yet

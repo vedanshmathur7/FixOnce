@@ -56,7 +56,8 @@ def status():
     return {"meko_enabled": memory.enabled, "meko_backend": memory.mode, "llm": llm.mode,
             "llm_fallbacks": llm.fallbacks, "llm_last_error": llm.last_error,
             "pending_writes": len(memory.pending_writes), "simulation": target.simulation, "chaos": target.supports("chaos"),
-            "actions": ACTION_LABELS, "redact": settings.redact, "alert_source": settings.alert_source}
+            "actions": ACTION_LABELS, "redact": settings.redact, "alert_source": settings.alert_source,
+            "auto_apply": settings.auto_apply}
 
 
 # ---- demo shop passthrough (labelled simulation) ----

@@ -174,6 +174,14 @@ class Orchestrator:
         inc.log("fixer", f"Proposes: {ACTION_LABELS[p['action']]}. {p['reason']}")
         self._trace(inc, "fixer", inc.signature, p["action"], p["reason"],
                     [f"used memory {m}" for m in p.get("used_memory_ids", [])])
+        why_not = auto_apply_blocker(inc)
+        if why_not is None:
+            inc.log("system", "Applying without waiting: team memory says this exact fix worked before "
+                              "(FIXONCE_AUTO_APPLY is on)")
+            await self.apply(inc, AUTO)  # status turns to "fixing" before any await: no double apply
+            return
+        if settings.auto_apply:
+            inc.log("system", f"Waiting for a human: {why_not}")
         notifier.emit("incident.proposed", inc)
 
     # ---- human decisions ---------------------------------------------------------
@@ -198,7 +206,8 @@ class Orchestrator:
         attempt = Attempt(action=action, approved_by=by)
         inc.attempts.append(attempt)
         inc.status = "fixing"
-        inc.log(by, f"Approved: {ACTION_LABELS[action]}")
+        if by != AUTO:
+            inc.log(by, f"Approved: {ACTION_LABELS[action]}")
         await target.run_action(action)
         ok, rate = await self._check()
         attempt.result = "worked" if ok else "failed"
@@ -327,6 +336,33 @@ class Orchestrator:
     def start(self) -> None:
         if self._watch_task is None:
             self._watch_task = asyncio.create_task(self.watch_forever())
+
+
+AUTO = "FixOnce (auto, from memory)"
+
+
+def auto_apply_blocker(inc: Incident) -> str | None:
+    """None when the proposed fix may run without a human; otherwise the reason it may not."""
+    r, action = inc.recall, inc.proposed_action
+    if not settings.auto_apply:
+        return "auto-apply is off"
+    if r is None or not r.meko_enabled:
+        return "team memory is OFF, so nothing proves this fix"
+    if r.error:
+        return "team memory was unreachable"
+    if not r.match:
+        return "no strong match in team memory"
+    if action not in r.worked:
+        return "team memory does not say this fix worked"
+    if action in r.failed:
+        return "team memory also says this fix made things worse"
+    if r.stale:
+        return f"the lesson was learned on {r.learned_on_version}, and the service has changed since"
+    if inc.blocked_reason:
+        return "a team rule blocked another fix"
+    if inc.attempts:
+        return "an earlier fix failed on this incident"
+    return None
 
 
 def alert_key(alert: dict) -> str:
