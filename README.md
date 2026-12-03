@@ -57,7 +57,7 @@ bash and PowerShell. In an existing checkout, keep your current `.env` instead o
 ### Offline walkthrough — no keys
 
 ```bash
-git clone https://github.com/visheshgupta0404/FixOnce.git
+git clone https://github.com/vedanshmathur7/FixOnce.git
 cd FixOnce
 cp .env.example .env
 docker compose up --build -d
@@ -70,7 +70,7 @@ offline demo mode. This mode is for development, not evidence of a live Meko int
 ### Real Meko + Gemini demo — five commands
 
 ```bash
-git clone https://github.com/visheshgupta0404/FixOnce.git
+git clone https://github.com/vedanshmathur7/FixOnce.git
 cd FixOnce
 cp .env.example .env
 docker compose up --build -d
@@ -179,7 +179,7 @@ action runs. Team rules can block an action; outdated recalled versions are flag
 Install from Git; the package is not published to PyPI yet:
 
 ```bash
-python -m pip install "fixonce[gemini] @ git+https://github.com/visheshgupta0404/FixOnce.git#subdirectory=backend"
+python -m pip install "fixonce[gemini] @ git+https://github.com/vedanshmathur7/FixOnce.git#subdirectory=backend"
 fixonce serve --target http://payments.internal:9000
 ```
 

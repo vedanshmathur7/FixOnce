@@ -26,7 +26,7 @@ product's point, and the page shows which mode is running.
 ## Install
 
 ```bash
-pip install "fixonce[gemini] @ git+https://github.com/visheshgupta0404/FixOnce.git#subdirectory=backend"
+pip install "fixonce[gemini] @ git+https://github.com/vedanshmathur7/FixOnce.git#subdirectory=backend"
 # or from a clone:  pip install "./backend[gemini]"
 ```
 
