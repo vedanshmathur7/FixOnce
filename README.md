@@ -8,6 +8,12 @@ Lessons live in [Meko](https://mekodata.ai), ready for the next incident and the
 
 Built at **hackCBS 9.0 · Meko challenge · Track A**.
 
+[![FixOnce demo: the same outage twice. The second time it is fixed from memory, on the first try, with no human](docs/media/fixonce-demo-teaser.gif)](docs/media/fixonce-demo.mp4)
+
+**▶ [Watch the 97-second demo, with sound](docs/media/fixonce-demo.mp4)**: the live page and real Meko memory
+(starting from an empty datapack), with Prometheus alerts and the demo shop simulation. The first outage took
+4 fixes; the repeat was fixed from memory on the first try, with no human.
+
 [Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [How Meko is used](#how-meko-is-used-and-why) · [Use your own service](#use-your-own-service) · [Meko feature proposal](docs/feature-proposal.md)
 
 ![FixOnce: service health, team memory, recalled evidence and an Apply fix button](docs/ui/laptop-light.png)
