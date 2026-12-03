@@ -10,3 +10,7 @@ dist/
 curator/report.md
 curator/comparison.md
 curator/screenshots/
+
+# MTTR run outputs
+mttr*.csv
+mttr*.svg

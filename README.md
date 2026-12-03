@@ -243,6 +243,22 @@ things worse. The lesson must not be stale (the service version is unchanged), n
 blocked a fix, and it must be the incident's first attempt. If any check fails, FixOnce waits for a human
 and writes the reason in the timeline. With Meko OFF, nothing is ever auto-applied.
 
+### Measure it: time to fix, outage after outage
+
+[`scripts/mttr_run.py`](scripts/mttr_run.py) breaks the demo shop N times in a row against a running
+FixOnce, approves proposals as a stand-in on-call, and writes a CSV and an SVG chart. Start from an empty
+datapack and set `MAX_FIX_ATTEMPTS=4` or more:
+
+```bash
+python scripts/mttr_run.py --runs 10 --meko on  --csv mttr_on.csv
+python scripts/mttr_run.py --runs 10 --meko off --csv mttr_off.csv
+python scripts/mttr_run.py --chart mttr.svg mttr_on.csv mttr_off.csv
+```
+
+In an offline dry run (fake Meko and LLM, `CHECK_SECONDS=3`, auto-apply on), the first outage took four
+fixes and four taps in about 13 s. With Meko ON, every later outage was fixed from memory in about 4 s with
+no human. With Meko OFF, every outage took the same 13 s and four taps.
+
 ## Data and privacy
 
 | Data | Destination |
