@@ -255,9 +255,11 @@ python scripts/mttr_run.py --runs 10 --meko off --csv mttr_off.csv
 python scripts/mttr_run.py --chart mttr.svg mttr_on.csv mttr_off.csv
 ```
 
-In an offline dry run (fake Meko and LLM, `CHECK_SECONDS=3`, auto-apply on), the first outage took four
-fixes and four taps in about 13 s. With Meko ON, every later outage was fixed from memory in about 4 s with
-no human. With Meko OFF, every outage took the same 13 s and four taps.
+First real run (3 Dec 2026, real Meko from an empty datapack, Prometheus alerts, auto-apply on): the first
+outage took 4 fixes and 73 s. With Meko ON, outages 2–10 were each fixed on the first try from memory, with
+no human: 42.8 s on average. With Meko OFF, every outage took 4 fixes and 4 taps: 64.9 s on average. The
+script's on-call taps at once, so a real one would widen the gap. The setup and caveats (Gemini was overloaded,
+this is one simulated failure) are in [docs/results/mttr-2026-12-03](docs/results/mttr-2026-12-03/README.md).
 
 ## Data and privacy
 
