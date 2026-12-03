@@ -16,7 +16,8 @@ from .memory.backends import RealMeko, _walk_items
 async def main() -> None:
     if not settings.meko_api_key:
         raise SystemExit("Set MEKO_API_KEY (and MEKO_DATAPACK_ID) in .env first.")
-    meko = RealMeko(settings.meko_url, settings.meko_api_key, settings.meko_datapack_id)
+    meko = RealMeko(settings.meko_url, settings.meko_api_key, settings.meko_datapack_id,
+                    recall_datapack_id=settings.meko_recall_datapack_id)
     tools = await meko.client.list_tools()
     print(f"{len(tools)} tools:", ", ".join(t["name"] for t in tools))
 

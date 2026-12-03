@@ -20,7 +20,8 @@ class MemoryService:
     def __init__(self, backend=None):
         if backend is None:
             if settings.meko_mode == "real":
-                backend = RealMeko(settings.meko_url, settings.meko_api_key, settings.meko_datapack_id)
+                backend = RealMeko(settings.meko_url, settings.meko_api_key, settings.meko_datapack_id,
+                               recall_datapack_id=settings.meko_recall_datapack_id)
             else:
                 backend = FakeMeko()
         self.backend = backend

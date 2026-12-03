@@ -95,6 +95,7 @@ from the repo root. The tests use a similar `PaymentsTarget` (`backend/tests/tes
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty | Telegram alerts for every incident step, sent from this process. See `docs/telegram.md` |
 | `FIXONCE_WEBHOOK_URL`, `FIXONCE_WEBHOOK_SECRET` | empty | POST every incident step as JSON (signed when a secret is set) to Slack, email or a pager |
 | `FIXONCE_PUBLIC_URL` | `http://localhost:8000` | The link put in alerts |
+| `MEKO_RECALL_DATAPACK_ID` | empty | Recall (search) from this datapack instead, e.g. the Learning Curator's curated pack; writes still go to `MEKO_DATAPACK_ID` |
 | `FIXONCE_ALERT_SOURCE` | `watcher` | `prometheus` = Alertmanager opens incidents (`POST /alerts/alertmanager`) and the built-in watcher is off |
 | `FIXONCE_ALERT_TOKEN` | empty | Bearer token Alertmanager must send; empty = accept only loopback/private senders |
 | `FIXONCE_AUTO_APPLY` | `false` | Apply a fix without a human only when team memory matched, says this exact fix worked and never made things worse, the lesson is not stale, no rule blocked anything, and it is the first attempt |

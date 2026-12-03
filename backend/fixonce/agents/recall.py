@@ -37,6 +37,21 @@ def actions_in(text: str) -> tuple[list[str], list[str]]:
     return worked, failed
 
 
+def _version(it: MemoryItem) -> str | None:
+    """The version a lesson was learned on. A curated lesson (Learning Curator) merges several
+    versions: the newest one counts, so a fix seen on today's version is not called stale."""
+    meta = it.metadata or {}
+    if meta.get("version"):
+        return meta["version"]
+    if meta.get("seen_in_versions"):
+        return meta["seen_in_versions"][-1]
+    found = VERSION.findall(it.text)
+    if not found:
+        return None
+    curated = meta.get("kind") == "canonical_lesson" or it.text.startswith("Curated lesson for")
+    return found[-1] if curated else found[0]
+
+
 def _confidence(items: list[MemoryItem]) -> float:
     if not items or items[0].score is None:
         return 0.0
@@ -74,8 +89,7 @@ async def recall(incident: Incident, current_version: str) -> RecallResult:
         result.worked += [a for a in w if a in SAFE_ACTIONS and a not in result.worked]
         result.failed += [a for a in f if a in SAFE_ACTIONS and a not in result.failed]
         if result.learned_on_version is None:
-            v = meta.get("version") or (VERSION.findall(it.text) or [None])[0]
-            result.learned_on_version = v
+            result.learned_on_version = _version(it)
     result.worked = [a for a in result.worked if a not in result.failed]
     result.stale = bool(result.learned_on_version and current_version and result.learned_on_version != current_version)
     result.match = result.confidence >= settings.fast_path_confidence and bool(result.worked)

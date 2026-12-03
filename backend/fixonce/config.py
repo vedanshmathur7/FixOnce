@@ -11,6 +11,9 @@ class Settings:
     meko_url: str = os.getenv("MEKO_MCP_URL", "https://mcp.mekodata.ai/mcp")
     meko_api_key: str = os.getenv("MEKO_API_KEY", "")
     meko_datapack_id: str = os.getenv("MEKO_DATAPACK_ID", "")
+    # Optional: recall (search) from another datapack, e.g. the Learning Curator's curated pack.
+    # Lessons, follow-ups and traces are still written to MEKO_DATAPACK_ID only.
+    meko_recall_datapack_id: str = os.getenv("MEKO_RECALL_DATAPACK_ID", "")
     meko_enabled_at_start: bool = _bool("MEKO_ENABLED", "true")
     # fake = in-memory stand-in with the same interface (tests, offline work)
     meko_mode: str = os.getenv("MEKO_MODE", "fake" if not os.getenv("MEKO_API_KEY") else "real")

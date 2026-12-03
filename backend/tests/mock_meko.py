@@ -13,12 +13,12 @@ from fastapi.responses import JSONResponse, Response
 
 app = FastAPI()
 STATE = {"memories": [], "conversations": {}, "conv_owner": {}, "artifacts": {}, "sse": False, "add_returns_ids": True,
-         "calls": []}
+         "calls": [], "datapacks": []}
 
 
 def reset(sse=False, add_returns_ids=True):
     STATE.update({"memories": [], "conversations": {}, "conv_owner": {}, "artifacts": {}, "sse": sse,
-                  "add_returns_ids": add_returns_ids, "calls": []})
+                  "add_returns_ids": add_returns_ids, "calls": [], "datapacks": []})
 
 
 def _tok(s):
@@ -44,6 +44,7 @@ def _kb_chunk(m):
 
 def _tool(name, a):
     STATE["calls"].append(name)
+    STATE["datapacks"].append((name, a.get("datapack_id")))
     # Real Meko rules: every tool but conversation_create needs a conversation_id,
     # and metadata is a JSON string, not an object.
     if name != "conversation_create" and not a.get("conversation_id"):

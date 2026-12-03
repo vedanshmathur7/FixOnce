@@ -67,9 +67,10 @@ def _overlap(a: str, b: str) -> float:
 class RealMeko:
     name = "meko"
 
-    def __init__(self, url: str, api_key: str, datapack_id: str, transport=None):
+    def __init__(self, url: str, api_key: str, datapack_id: str, transport=None, recall_datapack_id: str = ""):
         self.client = MekoMCP(url, api_key, transport=transport)
         self.datapack_id = datapack_id or None
+        self.recall_datapack_id = recall_datapack_id or None  # search only; writes never go there
         self._default_cid: str | None = None
         self._conv_owner: dict[str, str] = {}  # conversation id -> agent that created it
 
@@ -91,6 +92,8 @@ class RealMeko:
     async def search(self, query: str, agent_id: str, limit: int = 8) -> list[MemoryItem]:
         cid = await self._cid(None)
         args = self._dp(query=query, agent_id=agent_id, limit=limit, conversation_id=cid)
+        if self.recall_datapack_id:
+            args["datapack_id"] = self.recall_datapack_id
         # Promoting moves a memory out of mem0 into the knowledge base, and context_search's KB
         # distance floor drops those chunks, so ask the knowledge base directly as well.
         context, kb = await asyncio.gather(self.client.call("context_search", args),

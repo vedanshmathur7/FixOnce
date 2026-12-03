@@ -319,6 +319,10 @@ similar and copies of one failure at least **0.71**: 0.85 gives 10 lessons, 0.70
 (~1,328 → ~343 tokens). `--sweep` prints that gap for your own data (lowest pair merged vs highest pair kept
 apart); pick a threshold inside it with `--threshold`.
 
+To have FixOnce recall from the curated pack, set `MEKO_RECALL_DATAPACK_ID` to it. Recall then searches only
+that pack, and new lessons are still written to `MEKO_DATAPACK_ID`, so re-run the curator to bring them in.
+A curated lesson counts as stale only if the service has moved past the newest version it was seen on.
+
 ## Checks and troubleshooting
 
 Run tests from `backend/`:
