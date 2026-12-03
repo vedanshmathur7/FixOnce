@@ -52,11 +52,30 @@ def _version(it: MemoryItem) -> str | None:
     return found[-1] if curated else found[0]
 
 
-def _confidence(items: list[MemoryItem]) -> float:
-    if not items or items[0].score is None:
-        return 0.0
-    s = float(items[0].score)
+def _score(it: MemoryItem) -> float | None:
+    if it.score is None:
+        return None
+    s = float(it.score)
     return max(0.0, min(1.0, s if s <= 1 else s / 10))
+
+
+def lessons_in(items: list[MemoryItem]) -> list[tuple[MemoryItem, list[str], list[str]]]:
+    """The recalled items that say which safe actions worked or failed, best match first.
+    Decision traces are not lessons: parsing them as text marks every action named on the line as
+    failed, including the fix that worked. Follow-ups are reminders, and memories Meko extracted from
+    the incident conversation ("the user reports 503s...") name no fix, so neither counts."""
+    out = []
+    for it in items:
+        if it.source == "conversation" or is_followup(it):
+            continue
+        meta = it.metadata or {}
+        w, f = meta.get("worked") or [], meta.get("failed") or []
+        if not (w or f):
+            w, f = actions_in(it.text)
+        w, f = [a for a in w if a in SAFE_ACTIONS], [a for a in f if a in SAFE_ACTIONS]
+        if w or f:
+            out.append((it, w, f))
+    return sorted(out, key=lambda x: -1.0 if _score(x[0]) is None else _score(x[0]), reverse=True)
 
 
 async def recall(incident: Incident, current_version: str) -> RecallResult:
@@ -69,25 +88,18 @@ async def recall(incident: Incident, current_version: str) -> RecallResult:
     result = RecallResult(meko_enabled=memory.enabled, items=items, error=err)
     if not items:
         return result
-    result.confidence = round(_confidence(items), 2)
+    # Confidence = how close the best LESSON is. Traces and extracted chat memories score higher than
+    # lessons (they repeat the symptom word for word), so letting them set the bar hid every lesson.
+    lessons = lessons_in(items)
+    scores = [s for it, _, _ in lessons if (s := _score(it)) is not None]
+    result.confidence = round(max(scores), 2) if scores else 0.0
     floor = result.confidence * 0.85  # only lessons about THIS kind of incident
-    for it in items:
-        if it.score is not None and float(it.score if it.score <= 1 else it.score / 10) < floor:
+    for it, w, f in lessons:
+        s = _score(it)
+        if s is not None and s < floor:
             continue
-        if it.source == "conversation":
-            # Decision traces of past incidents ("match=True worked=[...] failed=[...]") come back from
-            # context_search too. They are shown in the panel, but they are not lessons: parsing them
-            # as text marks every action named on the line as failed, including the fix that worked.
-            continue
-        if is_followup(it):  # an open follow-up is a reminder, not a fix that worked or failed
-            continue
-        meta = it.metadata or {}
-        w = meta.get("worked") or []
-        f = meta.get("failed") or []
-        if not (w or f):
-            w, f = actions_in(it.text)
-        result.worked += [a for a in w if a in SAFE_ACTIONS and a not in result.worked]
-        result.failed += [a for a in f if a in SAFE_ACTIONS and a not in result.failed]
+        result.worked += [a for a in w if a not in result.worked]
+        result.failed += [a for a in f if a not in result.failed]
         if result.learned_on_version is None:
             result.learned_on_version = _version(it)
     result.worked = [a for a in result.worked if a not in result.failed]

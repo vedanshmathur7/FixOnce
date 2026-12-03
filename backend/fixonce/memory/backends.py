@@ -19,7 +19,9 @@ from .mcp_client import MekoError, MekoMCP
 
 TEXT_KEYS = ("memory", "text", "content", "chunk", "chunk_text", "snippet", "data", "message", "summary")
 ID_KEYS = ("id", "memory_id", "document_id", "message_id")
-SCORE_KEYS = ("score", "rerank_score", "raw_similarity_score", "similarity", "relevance")
+# raw_similarity_score first: Meko's memory `score` is a fused hybrid rank (a near-copy of the query
+# can score 0.35), while the raw cosine is comparable across items and with FAST_PATH_CONFIDENCE.
+SCORE_KEYS = ("raw_similarity_score", "score", "rerank_score", "similarity", "relevance")
 
 
 def _walk_items(payload: Any, source: str) -> list[MemoryItem]:

@@ -28,7 +28,8 @@ import urllib.request
 from pathlib import Path
 
 FIELDS = ["run", "meko", "source", "status", "outage_s", "time_to_fix_s", "attempts", "actions",
-          "human_taps", "auto_applied", "recall_match", "lesson_saved", "incident_id", "simulation"]
+          "human_taps", "auto_applied", "recall_match", "lesson_saved", "llm", "llm_fallbacks", "incident_id",
+          "simulation"]
 APPROVER = "mttr-script (stands in for the on-call)"
 
 
@@ -64,6 +65,7 @@ def wait_for(what: str, check, timeout: float, every: float = 0.5):
 
 def one_outage(api: Api, n: int, meko: str, kind: str, human_delay: float, timeout: float) -> dict:
     seen = {i["id"] for i in api.get("/incidents")}
+    fallbacks0 = api.get("/api/status").get("llm_fallbacks", 0)
     wait_for("a healthy shop", lambda: api.get("/metrics")["error_rate"] < 0.05, timeout)
     t0 = time.time()
     api.post(f"/chaos/{kind}")
@@ -100,12 +102,15 @@ def one_outage(api: Api, n: int, meko: str, kind: str, human_delay: float, timeo
 
     attempts = inc["attempts"]
     recall = inc.get("recall") or {}
+    st = api.get("/api/status")
     return {
         "run": n, "meko": meko, "source": inc.get("source", "watcher"), "status": inc["status"],
         "outage_s": round(t_end - t0, 1), "time_to_fix_s": inc.get("time_to_fix_s"),
         "attempts": len(attempts), "actions": " > ".join(f"{a['action']}:{a['result']}" for a in attempts),
         "human_taps": taps, "auto_applied": sum(1 for a in attempts if (a.get("approved_by") or "").startswith("FixOnce (auto")),
         "recall_match": bool(recall.get("match")), "lesson_saved": bool(inc["lesson_ids"]),
+        # steps the rule-based stand-in answered because the LLM failed (e.g. Gemini 503)
+        "llm": st.get("llm"), "llm_fallbacks": st.get("llm_fallbacks", 0) - fallbacks0,
         "incident_id": iid, "simulation": inc.get("simulation", True),
     }
 
@@ -219,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
             break
         rows.append(r)
         print(f"  {n:>2}: {r['status']:<9} {r['outage_s']:>6}s  attempts={r['attempts']} taps={r['human_taps']} "
-              f"auto={r['auto_applied']}  {r['actions']}")
+              f"auto={r['auto_applied']} llm_fallbacks={r['llm_fallbacks']}  {r['actions']}", flush=True)
         api.post("/api/demo/reset")
 
     if a.csv and rows:
