@@ -1,0 +1,14 @@
+groups:
+  - name: fixonce-demo
+    rules:
+      # More than 5% of checkout requests fail for 15 s. Same threshold as FixOnce's built-in watcher
+      # (ERROR_THRESHOLD=0.05). The numbers come from the demo shop SIMULATION.
+      - alert: CheckoutErrorRateHigh
+        expr: |
+          sum by (service) (rate(shop_http_errors_total[30s]))
+            / sum by (service) (rate(shop_http_requests_total[30s])) > 0.05
+        for: 15s
+        labels:
+          severity: page
+        annotations:
+          summary: "Checkout error rate is {{ $value | humanizePercentage }} (simulation)"

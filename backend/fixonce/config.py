@@ -37,12 +37,22 @@ class Settings:
     # where people open FixOnce (the link in notifications)
     public_url: str = os.getenv("FIXONCE_PUBLIC_URL", "http://localhost:8000")
 
+    # What raises incidents: "watcher" = FixOnce polls the target itself; "prometheus" = only
+    # Alertmanager does, through POST /alerts/alertmanager (the built-in watcher stays off)
+    alert_source: str = os.getenv("FIXONCE_ALERT_SOURCE", "watcher").strip().lower()
+    # Bearer token Alertmanager must send. Empty = accept alerts only from private/loopback addresses
+    alert_token: str = os.getenv("FIXONCE_ALERT_TOKEN", "")
+
     # Timings
     watch_interval_s: float = float(os.getenv("WATCH_INTERVAL_SECONDS", "3"))
     error_threshold: float = float(os.getenv("ERROR_THRESHOLD", "0.05"))
     check_seconds: float = float(os.getenv("CHECK_SECONDS", "8"))
     fast_path_confidence: float = float(os.getenv("FAST_PATH_CONFIDENCE", "0.6"))
     max_fix_attempts: int = int(os.getenv("MAX_FIX_ATTEMPTS", "3"))
+
+    @property
+    def watcher_on(self) -> bool:
+        return self.watch_interval_s > 0 and self.alert_source != "prometheus"
 
 
 settings = Settings()

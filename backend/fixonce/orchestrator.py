@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
+from datetime import datetime
 
 from .agents import fixer, recall as recall_agent, scribe, triage as triage_agent
 from .config import settings
@@ -25,6 +27,7 @@ class Orchestrator:
         self._watch_task: asyncio.Task | None = None
         self._learning: set[asyncio.Task] = set()  # lessons being saved (held so they are not GC'd)
         self._traces: dict[str, asyncio.Task] = {}  # incident id -> last background Meko write, in order
+        self.alert_tasks: set[asyncio.Task] = set()  # incidents from Alertmanager being analysed
 
     def _background(self, inc: Incident, write) -> None:
         """Run a Meko write that the on-call does not wait for (the conversation, decision traces),
@@ -57,15 +60,72 @@ class Orchestrator:
         await asyncio.shield(task)
 
     # ---- opening and analysing -------------------------------------------------
-    async def open_incident(self, metrics: dict) -> Incident:
-        inc = Incident(service=metrics.get("service", "checkout"), version=metrics.get("version", ""),
-                       meko_enabled=memory.enabled, simulation=target.simulation)
-        inc.log("watcher", f"Error rate {round(metrics.get('error_rate', 0) * 100)}%: opened incident")
+    def _new_incident(self, **fields) -> Incident:
+        inc = Incident(meko_enabled=memory.enabled, simulation=target.simulation, **fields)
         store.save(inc)
         async def start():
             inc.conversation_id = await memory.start_conversation(f"Incident {inc.id} on {inc.service}")
         self._background(inc, start)  # triage does not wait for Meko to open the conversation
+        return inc
+
+    async def open_incident(self, metrics: dict) -> Incident:
+        inc = self._new_incident(service=metrics.get("service", "checkout"), version=metrics.get("version", ""))
+        inc.log("watcher", f"Error rate {round(metrics.get('error_rate', 0) * 100)}%: opened incident")
         await self.analyse(inc, metrics)
+        return inc
+
+    # ---- alerts from Alertmanager ---------------------------------------------------
+    def _alert_incident(self, key: str) -> Incident | None:
+        return next((i for i in store.all() if i.alert and i.alert.get("key") == key), None)
+
+    def open_from_alert(self, alert: dict) -> Incident | None:
+        """A firing alert opens one incident (analysed in the background). The same alert sent again
+        (Alertmanager repeats it) never opens a second one; an incident already open for the service
+        just records the alert."""
+        key = alert_key(alert)
+        if self._alert_incident(key):
+            return None
+        labels = alert.get("labels") or {}
+        service = labels.get("service") or labels.get("job") or "checkout"
+        info = {"key": key, "name": labels.get("alertname", "alert"), "fingerprint": alert.get("fingerprint", ""),
+                "status": "firing", "starts_at": alert.get("startsAt", ""), "ends_at": None,
+                "summary": (alert.get("annotations") or {}).get("summary", "")}
+        active = store.active(service)
+        if active:
+            active.log("alertmanager", f"{info['name']} is firing too (already handling it)")
+            return None
+        started = parse_time(alert.get("startsAt"))
+        inc = self._new_incident(service=service, source="alertmanager", alert=info, opened_at=started)
+        inc.log("alertmanager", f"{info['name']} fired {round(time.time() - started)}s ago"
+                + (f": {info['summary']}" if info["summary"] else "") + ". Opened incident")
+        task = asyncio.ensure_future(self._analyse_alert(inc))
+        self.alert_tasks.add(task)
+        task.add_done_callback(self.alert_tasks.discard)
+        return inc
+
+    async def _analyse_alert(self, inc: Incident) -> None:
+        try:
+            metrics = await target.metrics()
+            inc.version = metrics.get("version", "")
+            await self.analyse(inc, metrics)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # target down etc.: the on-call still sees the incident
+            log.warning("alert %s: %s", inc.id, e)
+            self._escalate(inc, f"Could not read the service after the alert: {e}")
+
+    async def alert_resolved(self, alert: dict) -> Incident | None:
+        """Alertmanager says the alert stopped firing: the outside view agrees the service is healthy."""
+        inc = self._alert_incident(alert_key(alert))
+        if inc is None or inc.alert.get("status") == "resolved":
+            return None
+        inc.alert["status"], inc.alert["ends_at"] = "resolved", alert.get("endsAt")
+        if inc.status == "resolved":
+            inc.log("alertmanager", f"{inc.alert['name']} resolved: Prometheus confirms the fix held")
+        else:
+            inc.log("alertmanager", f"{inc.alert['name']} resolved while the incident is {inc.status.replace('_', ' ')}")
+        if memory.pending_writes:  # the watcher flushes these when healthy; with Prometheus nobody else does
+            await memory.flush_pending()
         return inc
 
     async def analyse(self, inc: Incident, metrics: dict | None = None) -> None:
@@ -267,6 +327,29 @@ class Orchestrator:
     def start(self) -> None:
         if self._watch_task is None:
             self._watch_task = asyncio.create_task(self.watch_forever())
+
+
+def alert_key(alert: dict) -> str:
+    """One alert occurrence: Alertmanager's fingerprint (the label set) plus when it started firing."""
+    fp = alert.get("fingerprint") or "|".join(f"{k}={v}" for k, v in sorted((alert.get("labels") or {}).items()))
+    return f"{fp}@{alert.get('startsAt', '')}"
+
+
+def parse_time(value: str | None) -> float:
+    """RFC 3339 from Alertmanager (nanoseconds, Z) to epoch seconds. Bad, empty or future values: now."""
+    now = time.time()
+    if not value:
+        return now
+    m = re.match(r"^(.*?T\d{2}:\d{2}:\d{2})(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$", value.strip())
+    if not m:
+        return now
+    frac = (m.group(2) or "")[:7]  # at most microseconds
+    tz = m.group(3) or "Z"
+    try:
+        t = datetime.fromisoformat(m.group(1) + frac + ("+00:00" if tz == "Z" else tz)).timestamp()
+    except ValueError:
+        return now
+    return t if t <= now else now
 
 
 orchestrator = Orchestrator()

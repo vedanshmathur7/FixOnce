@@ -203,6 +203,38 @@ app = fixonce.create_app(target=Payments())  # FastAPI app; serve with an ASGI s
 `serve` disables demo mode by default. Run one instance per target. The [package guide](docs/package.md)
 has the full target contract, action catalog, team rules and settings.
 
+### Alerts from Prometheus
+
+If you already page on Prometheus alerts, let Alertmanager open incidents instead of FixOnce's own
+watcher. Point a webhook receiver at FixOnce:
+
+```yaml
+receivers:
+  - name: fixonce
+    webhook_configs:
+      - url: http://fixonce:8000/alerts/alertmanager
+        send_resolved: true
+```
+
+and set `FIXONCE_ALERT_SOURCE=prometheus` (this turns the built-in watcher off). A firing alert opens one
+incident, and Alertmanager repeating the same alert does not open another. Time to fix counts from the
+alert's `startsAt`, so it includes the minutes before FixOnce heard about it. When the alert resolves,
+the incident's timeline records that Prometheus confirms the fix held.
+
+The webhook accepts alerts only from loopback or private addresses, unless you set `FIXONCE_ALERT_TOKEN`.
+Then every request must send `Authorization: Bearer <token>`; in Alertmanager, that is
+`http_config.authorization.credentials_file`.
+
+To try it with the demo shop (scraped at `/prometheus`, rule `CheckoutErrorRateHigh` in
+[deploy/prometheus/alerts.yml](deploy/prometheus/alerts.yml)):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prometheus.yml up --build
+curl -X POST localhost:8000/chaos/db_pool   # the incident opens about 20 s later
+```
+
+Prometheus is at http://localhost:9090 and Alertmanager at http://localhost:9093 (both localhost only).
+
 ## Data and privacy
 
 | Data | Destination |

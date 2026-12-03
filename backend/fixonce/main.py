@@ -3,12 +3,14 @@ Run it with `fixonce demo` / `fixonce serve`, or `uvicorn fixonce.main:app`."""
 from __future__ import annotations
 
 import asyncio
+import hmac
+import ipaddress
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 
 from .agents import scribe
@@ -33,7 +35,7 @@ WEB_DIR = Path(__file__).resolve().parent / "web"  # shipped inside the package
 async def lifespan(app: FastAPI):
     if memory.mode == "fake-meko" and settings.demo:
         await seed()  # offline demo only; for real Meko run `fixonce seed` once
-    if settings.watch_interval_s > 0:
+    if settings.watcher_on:
         orchestrator.start()
     yield
 
@@ -54,7 +56,7 @@ def status():
     return {"meko_enabled": memory.enabled, "meko_backend": memory.mode, "llm": llm.mode,
             "llm_fallbacks": llm.fallbacks, "llm_last_error": llm.last_error,
             "pending_writes": len(memory.pending_writes), "simulation": target.simulation, "chaos": target.supports("chaos"),
-            "actions": ACTION_LABELS, "redact": settings.redact}
+            "actions": ACTION_LABELS, "redact": settings.redact, "alert_source": settings.alert_source}
 
 
 # ---- demo shop passthrough (labelled simulation) ----
@@ -82,7 +84,7 @@ async def demo_reset():
             if (inc := store.get(iid)) and inc.status in ("resolved", "escalated")}
     if done:
         await asyncio.wait(list(done.values()), timeout=20)
-    stopping = [t for t in fixing.values() if not t.done()]
+    stopping = [t for t in [*fixing.values(), *orchestrator.alert_tasks] if not t.done()]
     if orchestrator._watch_task:
         stopping.append(orchestrator._watch_task)
         orchestrator._watch_task = None
@@ -93,9 +95,49 @@ async def demo_reset():
         await target.reset()
     store.clear()
     orchestrator.armed = True
-    if settings.watch_interval_s > 0:
+    if settings.watcher_on:
         orchestrator.start()
     return {"ok": True}
+
+
+# ---- alerts from Prometheus Alertmanager ----
+def _alert_sender_allowed(request: Request) -> bool:
+    if settings.alert_token:
+        sent = request.headers.get("authorization", "")
+        return hmac.compare_digest(sent.encode(), f"Bearer {settings.alert_token}".encode())
+    try:  # no token: only Alertmanager on this machine or a private network (e.g. the compose network)
+        ip = ipaddress.ip_address(request.client.host if request.client else "")
+    except ValueError:
+        return request.client is not None and request.client.host in ("testclient", "localhost")
+    return ip.is_loopback or ip.is_private
+
+
+@app.post("/alerts/alertmanager")
+async def alertmanager(request: Request):
+    """Alertmanager webhook (payload version 4). A firing alert opens an incident, analysed in the
+    background, so this returns at once; a resolved alert is logged as the outside confirmation."""
+    if not _alert_sender_allowed(request):
+        raise HTTPException(403, "alerts need FIXONCE_ALERT_TOKEN, or must come from a private network")
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(400, "expected an Alertmanager JSON payload")
+    alerts = body.get("alerts") if isinstance(body, dict) else None
+    if not isinstance(alerts, list):
+        raise HTTPException(400, "expected an Alertmanager payload with an 'alerts' list")
+    opened, resolved = [], []
+    for alert in alerts:
+        if not isinstance(alert, dict):
+            continue
+        if alert.get("status", body.get("status")) == "resolved":
+            inc = await orchestrator.alert_resolved(alert)
+            if inc:
+                resolved.append(inc.id)
+        else:
+            inc = orchestrator.open_from_alert(alert)
+            if inc:
+                opened.append(inc.id)
+    return {"opened": opened, "resolved": resolved}
 
 
 # ---- incidents ----

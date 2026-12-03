@@ -87,6 +87,8 @@ class Incident(BaseModel):
     conversation_id: Optional[str] = None
     timeline: list[dict] = Field(default_factory=list)
     simulation: bool = True
+    source: Literal["watcher", "alertmanager"] = "watcher"  # what opened the incident
+    alert: Optional[dict] = None  # alertmanager only: {name, fingerprint, starts_at, status, ends_at, summary}
 
     def log(self, who: str, what: str) -> None:
         self.timeline.append({"t": time.time(), "who": who, "what": what})
