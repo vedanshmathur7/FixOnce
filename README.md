@@ -10,9 +10,9 @@ Built at **hackCBS 9.0 · Meko challenge · Track A**.
 
 [![FixOnce demo: the same outage twice. The second time it is fixed from memory, on the first try, with no human](docs/media/fixonce-demo-teaser.gif)](docs/media/fixonce-demo.mp4)
 
-**▶ [Watch the 97-second demo, with sound](docs/media/fixonce-demo.mp4)**: the live page and real Meko memory
+**▶ [Watch the 103-second demo, with sound](docs/media/fixonce-demo.mp4)**: the live page and real Meko memory
 (starting from an empty datapack), with Prometheus alerts and the demo shop simulation. The first outage took
-4 fixes; the repeat was fixed from memory on the first try, with no human.
+4 fixes; the repeat was fixed from memory on the first try, with no human, and Prometheus confirmed it held.
 
 [Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [How Meko is used](#how-meko-is-used-and-why) · [Use your own service](#use-your-own-service) · [Meko feature proposal](docs/feature-proposal.md)
 
@@ -266,6 +266,8 @@ outage took 4 fixes and 73 s. With Meko ON, outages 2–10 were each fixed on th
 no human: 42.8 s on average. With Meko OFF, every outage took 4 fixes and 4 taps: 64.9 s on average. The
 script's on-call taps at once, so a real one would widen the gap. The setup and caveats (Gemini was overloaded,
 this is one simulated failure) are in [docs/results/mttr-2026-12-03](docs/results/mttr-2026-12-03/README.md).
+
+![Seconds to fix for outages 1 to 10, Meko ON vs OFF. Demo shop simulation, 3 Dec 2026](docs/results/mttr-2026-12-03/chart.svg)
 
 ## Data and privacy
 
