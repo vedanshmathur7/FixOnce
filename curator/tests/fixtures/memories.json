@@ -1,0 +1,302 @@
+{
+ "_note": "SYNTHETIC test data in the FixOnce scribe format. Not real incidents, not from Meko.",
+ "data": {
+  "memories": [
+   {
+    "id": "5eed0000-0000-4000-8000-000000000001",
+    "memory": "Lesson for checkout (v1.4), on 2026-10-03: when checkout returns 503s because DB connections run out and requests time out waiting for a connection. The fix that worked was pause_batch_job (pause the running batch/export job). These made it worse or failed: restart_service.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-03T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.4",
+     "signature": "checkout returns 503s because DB connections run out and requests time out waiting for a connection",
+     "incident_id": "inc-0001",
+     "worked": [
+      "pause_batch_job"
+     ],
+     "failed": [
+      "restart_service"
+     ],
+     "date": "2026-10-03",
+     "occurrence": 1
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000002",
+    "memory": "Lesson for checkout (v1.4), on 2026-10-06: when checkout returns 503 errors because the database connection pool is exhausted. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. The fix that worked was pause_batch_job (pause the running batch/export job). These made it worse or failed: raise_pool_size. This was occurrence #2.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-06T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.4",
+     "signature": "checkout returns 503 errors because the database connection pool is exhausted",
+     "incident_id": "inc-0002",
+     "worked": [
+      "pause_batch_job"
+     ],
+     "failed": [
+      "raise_pool_size"
+     ],
+     "date": "2026-10-06",
+     "occurrence": 2
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000003",
+    "memory": "Lesson for checkout (v1.4), on 2026-10-09: when checkout requests fail with 503 while waiting for a free DB connection from the pool. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. These made it worse or failed: raise_pool_size, restart_service, scale_up. No safe action fixed it; it was escalated to a senior. This was occurrence #3.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-09T10:00:00+00:00",
+    "metadata": "{\"kind\": \"lesson\", \"service\": \"checkout\", \"version\": \"v1.4\", \"signature\": \"checkout requests fail with 503 while waiting for a free DB connection from the pool\", \"incident_id\": \"inc-0003\", \"worked\": [], \"failed\": [\"raise_pool_size\", \"restart_service\", \"scale_up\"], \"date\": \"2026-10-09\", \"occurrence\": 3}"
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000004",
+    "memory": "Lesson for checkout (v1.5), on 2026-10-12: when checkout 503s caused by DB connection pool exhaustion. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. The fix that worked was pause_batch_job (pause the running batch/export job). This was occurrence #4.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-12T10:00:00+00:00",
+    "metadata": {
+     "meko_datapack_id": "00000000-0000-0000-0000-000000000000"
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000005",
+    "memory": "Lesson for checkout (v1.5), on 2026-10-15: when checkout times out acquiring database connections and returns 503. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. The fix that worked was pause_batch_job (pause the running batch/export job). These made it worse or failed: scale_up. This was occurrence #5.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-15T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.5",
+     "signature": "checkout times out acquiring database connections and returns 503",
+     "incident_id": "inc-0005",
+     "worked": [
+      "pause_batch_job"
+     ],
+     "failed": [
+      "scale_up"
+     ],
+     "date": "2026-10-15",
+     "occurrence": 5
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000006",
+    "memory": "Lesson for checkout (v1.5), on 2026-10-18: when the DB connection pool for checkout is exhausted, so requests return 503. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. The fix that worked was pause_batch_job (pause the running batch/export job). These made it worse or failed: restart_service, raise_pool_size. This was occurrence #6.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-18T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.5",
+     "signature": "the DB connection pool for checkout is exhausted, so requests return 503",
+     "incident_id": "inc-0006",
+     "worked": [
+      "pause_batch_job"
+     ],
+     "failed": [
+      "restart_service",
+      "raise_pool_size"
+     ],
+     "date": "2026-10-18",
+     "occurrence": 6
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000007",
+    "memory": "Lesson for checkout (v1.6), on 2026-10-21: when checkout returns 503s because DB connections run out and requests time out waiting for a connection. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. These made it worse or failed: restart_service, scale_up. No safe action fixed it; it was escalated to a senior. This was occurrence #7.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-21T10:00:00+00:00",
+    "metadata": "{\"kind\": \"lesson\", \"service\": \"checkout\", \"version\": \"v1.6\", \"signature\": \"checkout returns 503s because DB connections run out and requests time out waiting for a connection\", \"incident_id\": \"inc-0007\", \"worked\": [], \"failed\": [\"restart_service\", \"scale_up\"], \"date\": \"2026-10-21\", \"occurrence\": 7}"
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000008",
+    "memory": "Lesson for checkout (v1.6), on 2026-10-24: when checkout returns 503 because all database connections are in use. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. The fix that worked was pause_batch_job (pause the running batch/export job). These made it worse or failed: restart_service. This was occurrence #8.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-24T10:00:00+00:00",
+    "metadata": {
+     "meko_datapack_id": "00000000-0000-0000-0000-000000000000"
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000009",
+    "memory": "Lesson for checkout (v1.6), on 2026-10-27: when checkout returns 503s because DB connections run out and requests time out waiting for a connection. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. The fix that worked was pause_batch_job (pause the running batch/export job). This was occurrence #9.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-27T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.6",
+     "signature": "checkout returns 503s because DB connections run out and requests time out waiting for a connection",
+     "incident_id": "inc-0009",
+     "worked": [
+      "pause_batch_job"
+     ],
+     "failed": [],
+     "date": "2026-10-27",
+     "occurrence": 9
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-00000000000a",
+    "memory": "Lesson for checkout (v1.6), on 2026-10-30: when checkout returns 503 errors as requests wait too long for a DB connection. Root cause (from earlier lessons): the nightly orders export job holds most DB connections. The fix that worked was pause_batch_job (pause the running batch/export job). These made it worse or failed: scale_up. This was occurrence #10.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-30T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.6",
+     "signature": "checkout returns 503 errors as requests wait too long for a DB connection",
+     "incident_id": "inc-0010",
+     "worked": [
+      "pause_batch_job"
+     ],
+     "failed": [
+      "scale_up"
+     ],
+     "date": "2026-10-30",
+     "occurrence": 10
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-00000000000b",
+    "memory": "Lesson for checkout (v1.4), on 2026-10-05: when checkout errors right after a new deploy with a TypeError in cart total. The fix that worked was rollback_last_deploy (roll back to the previous version). These made it worse or failed: restart_service.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-05T10:00:00+00:00",
+    "metadata": "{\"kind\": \"lesson\", \"service\": \"checkout\", \"version\": \"v1.4\", \"signature\": \"checkout errors right after a new deploy with a TypeError in cart total\", \"incident_id\": \"inc-0011\", \"worked\": [\"rollback_last_deploy\"], \"failed\": [\"restart_service\"], \"date\": \"2026-10-05\", \"occurrence\": 1}"
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-00000000000c",
+    "memory": "Lesson for checkout (v1.5), on 2026-10-14: when checkout throws a TypeError in cart total after the latest deploy. The fix that worked was rollback_last_deploy (roll back to the previous version). This was occurrence #2.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-14T10:00:00+00:00",
+    "metadata": {
+     "meko_datapack_id": "00000000-0000-0000-0000-000000000000"
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-00000000000d",
+    "memory": "Lesson for checkout (v1.6), on 2026-10-22: when checkout fails after a deploy with TypeError while computing the cart total. The fix that worked was rollback_last_deploy (roll back to the previous version). These made it worse or failed: restart_service. This was occurrence #3.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-22T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.6",
+     "signature": "checkout fails after a deploy with TypeError while computing the cart total",
+     "incident_id": "inc-0013",
+     "worked": [
+      "rollback_last_deploy"
+     ],
+     "failed": [
+      "restart_service"
+     ],
+     "date": "2026-10-22",
+     "occurrence": 3
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-00000000000e",
+    "memory": "Lesson for checkout (v1.5), on 2026-10-11: when checkout workers run out of memory and get OOMKilled. The fix that worked was restart_service (restart the service). These made it worse or failed: scale_up.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-11T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.5",
+     "signature": "checkout workers run out of memory and get OOMKilled",
+     "incident_id": "inc-0014",
+     "worked": [
+      "restart_service"
+     ],
+     "failed": [
+      "scale_up"
+     ],
+     "date": "2026-10-11",
+     "occurrence": 1
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-00000000000f",
+    "memory": "Lesson for checkout (v1.6), on 2026-10-25: when checkout pods are OOMKilled as memory use keeps growing. The fix that worked was restart_service (restart the service). This was occurrence #2.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-25T10:00:00+00:00",
+    "metadata": "{\"kind\": \"lesson\", \"service\": \"checkout\", \"version\": \"v1.6\", \"signature\": \"checkout pods are OOMKilled as memory use keeps growing\", \"incident_id\": \"inc-0015\", \"worked\": [\"restart_service\"], \"failed\": [], \"date\": \"2026-10-25\", \"occurrence\": 2}"
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000010",
+    "memory": "Lesson for payments (v2.1), on 2026-10-08: when payments returns 503s because DB connections run out and requests time out waiting for a connection. The fix that worked was raise_pool_size (raise the db connection pool size). These made it worse or failed: restart_service.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-08T10:00:00+00:00",
+    "metadata": {
+     "meko_datapack_id": "00000000-0000-0000-0000-000000000000"
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000011",
+    "memory": "Lesson for payments (v2.1), on 2026-10-20: when payments returns 503 errors because the database connection pool is exhausted. The fix that worked was raise_pool_size (raise the db connection pool size). This was occurrence #2.",
+    "agent_id": "scribe",
+    "created_at": "2026-10-20T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "payments",
+     "version": "v2.1",
+     "signature": "payments returns 503 errors because the database connection pool is exhausted",
+     "incident_id": "inc-0017",
+     "worked": [
+      "raise_pool_size"
+     ],
+     "failed": [],
+     "date": "2026-10-20",
+     "occurrence": 2
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000012",
+    "memory": "Lesson for checkout (v1.6), on 2026-10-29: when checkout error rate is high for an unknown reason. The fix that worked was restart_service (restart the service).",
+    "agent_id": "scribe",
+    "created_at": "2026-10-29T10:00:00+00:00",
+    "metadata": {
+     "kind": "lesson",
+     "service": "checkout",
+     "version": "v1.6",
+     "signature": "checkout error rate is high for an unknown reason",
+     "incident_id": "inc-0018",
+     "worked": [
+      "restart_service"
+     ],
+     "failed": [],
+     "date": "2026-10-29",
+     "occurrence": 1
+    }
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000013",
+    "memory": "Follow-up for checkout: move the orders export off the checkout database.",
+    "agent_id": "scribe",
+    "metadata": {
+     "kind": "followup",
+     "service": "checkout"
+    },
+    "created_at": "2026-10-28T10:00:00+00:00"
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000014",
+    "memory": "Team rule: never restart checkout during a DB connection storm.",
+    "agent_id": "scribe",
+    "metadata": {
+     "kind": "rule"
+    },
+    "created_at": "2026-10-01T10:00:00+00:00"
+   },
+   {
+    "id": "5eed0000-0000-4000-8000-000000000015",
+    "memory": "The on-call engineer prefers pausing the export job before touching the pool size.",
+    "agent_id": "orchestrator",
+    "metadata": {},
+    "created_at": "2026-10-19T10:00:00+00:00"
+   }
+  ]
+ }
+}

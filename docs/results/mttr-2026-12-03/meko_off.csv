@@ -1,0 +1,11 @@
+run,meko,source,status,outage_s,time_to_fix_s,attempts,actions,human_taps,auto_applied,recall_match,lesson_saved,llm,llm_fallbacks,incident_id,simulation
+1,off,alertmanager,resolved,65.4,41.9,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-e566b8,True
+2,off,alertmanager,resolved,75.0,51.1,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-131969,True
+3,off,alertmanager,resolved,62.4,38.9,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-e98ec9,True
+4,off,alertmanager,resolved,73.4,49.5,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-3b4496,True
+5,off,alertmanager,resolved,67.3,43.6,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-386913,True
+6,off,alertmanager,resolved,60.9,37.2,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-2176cf,True
+7,off,alertmanager,resolved,67.0,43.6,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-996381,True
+8,off,alertmanager,resolved,59.3,35.6,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-e9b944,True
+9,off,alertmanager,resolved,59.3,35.6,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-ac6ce5,True
+10,off,alertmanager,resolved,59.3,35.8,4,raise_pool_size:failed > restart_service:failed > scale_up:failed > pause_batch_job:worked,4,0,False,False,gemini,5,inc-865374,True

@@ -3,3 +3,14 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+build/
+dist/
+*.egg-info/
+# Learning Curator: generated per run, may hold datapack ids and memory text
+curator/report.md
+curator/comparison.md
+curator/screenshots/
+
+# MTTR run outputs
+mttr*.csv
+mttr*.svg

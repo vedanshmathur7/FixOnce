@@ -1,0 +1,17 @@
+# Sends every alert to FixOnce. FixOnce opens one incident per alert and confirms the fix when the
+# alert resolves. Short waits so the demo is quick; use your usual values in production.
+route:
+  receiver: fixonce
+  group_by: [alertname, service]
+  group_wait: 1s
+  group_interval: 5s
+  repeat_interval: 1h
+
+receivers:
+  - name: fixonce
+    webhook_configs:
+      - url: http://backend:8000/alerts/alertmanager
+        send_resolved: true
+        # If FIXONCE_ALERT_TOKEN is set, mount the same token as a file and uncomment:
+        # http_config:
+        #   authorization: { type: Bearer, credentials_file: /etc/alertmanager/fixonce-token }

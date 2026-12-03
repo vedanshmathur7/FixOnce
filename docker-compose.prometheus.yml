@@ -1,0 +1,24 @@
+# Optional: Prometheus + Alertmanager raise the alert instead of FixOnce's built-in watcher.
+#   docker compose -f docker-compose.yml -f docker-compose.prometheus.yml up --build
+# Prometheus UI: http://localhost:9090   Alertmanager UI: http://localhost:9093 (both localhost only)
+services:
+  backend:
+    environment:
+      FIXONCE_ALERT_SOURCE: prometheus
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [shop, alertmanager]
+    restart: unless-stopped
+  alertmanager:
+    image: prom/alertmanager:v0.28.0
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    volumes:
+      - ./deploy/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports: ["127.0.0.1:9093:9093"]
+    depends_on: [backend]
+    restart: unless-stopped

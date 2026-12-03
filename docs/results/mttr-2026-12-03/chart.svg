@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="system-ui, sans-serif" font-size="12" role="img" aria-labelledby="t d">
+<title id="t">Outage length per incident</title>
+<desc id="d">Seconds from breaking the demo shop to the fix holding, for each incident in order. Demo shop simulation.</desc>
+<style>.bg{fill:#fff}.ink{fill:#191919}.ink2{fill:#666}.grid{stroke:#e7e7e7}.on{fill:#257de0}.off{fill:#f47230}@media (prefers-color-scheme:dark){.bg{fill:#191919}.ink{fill:#efefef}.ink2{fill:#9c9c9c}.grid{stroke:#303030}.on{fill:#338ced}.off{fill:#e76624}}</style>
+<rect class="bg" width="760" height="380"/>
+<text class="ink" x="56" y="24" font-size="15" font-weight="600">Seconds to fix, incident by incident</text>
+<text class="ink2" x="56" y="42">Same outage each time (demo shop simulation). Lower is better.</text>
+<line class="grid" x1="56" x2="744" y1="332.0" y2="332.0" stroke-width="1"/>
+<text class="ink2" x="48" y="336.0" text-anchor="end">0s</text>
+<line class="grid" x1="56" x2="744" y1="278.4" y2="278.4" stroke-width="1"/>
+<text class="ink2" x="48" y="282.4" text-anchor="end">15s</text>
+<line class="grid" x1="56" x2="744" y1="224.8" y2="224.8" stroke-width="1"/>
+<text class="ink2" x="48" y="228.8" text-anchor="end">30s</text>
+<line class="grid" x1="56" x2="744" y1="171.2" y2="171.2" stroke-width="1"/>
+<text class="ink2" x="48" y="175.2" text-anchor="end">45s</text>
+<line class="grid" x1="56" x2="744" y1="117.6" y2="117.6" stroke-width="1"/>
+<text class="ink2" x="48" y="121.6" text-anchor="end">60s</text>
+<line class="grid" x1="56" x2="744" y1="64.0" y2="64.0" stroke-width="1"/>
+<text class="ink2" x="48" y="68.0" text-anchor="end">75s</text>
+<text class="ink2" x="90.4" y="350" text-anchor="middle">1</text>
+<g><title>Incident 1, Meko ON: 73s, 4 attempt(s), 4 human tap(s)</title><rect x="61.4" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M61.4,332.0 V75.1 Q61.4,71.1 65.4,71.1 H85.4 Q89.4,71.1 89.4,75.1 V332.0 Z"/></g>
+<g><title>Incident 1, Meko OFF: 65.4s, 4 attempt(s), 4 human tap(s)</title><rect x="91.4" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M91.4,332.0 V102.3 Q91.4,98.3 95.4,98.3 H115.4 Q119.4,98.3 119.4,102.3 V332.0 Z"/></g>
+<text class="ink2" x="159.2" y="350" text-anchor="middle">2</text>
+<g><title>Incident 2, Meko ON: 46.6s, 1 attempt(s), applied from memory, no human</title><rect x="130.2" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M130.2,332.0 V169.5 Q130.2,165.5 134.2,165.5 H154.2 Q158.2,165.5 158.2,169.5 V332.0 Z"/></g>
+<g><title>Incident 2, Meko OFF: 75s, 4 attempt(s), 4 human tap(s)</title><rect x="160.2" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M160.2,332.0 V68.0 Q160.2,64.0 164.2,64.0 H184.2 Q188.2,64.0 188.2,68.0 V332.0 Z"/></g>
+<text class="ink2" x="228.0" y="350" text-anchor="middle">3</text>
+<g><title>Incident 3, Meko ON: 37s, 1 attempt(s), applied from memory, no human</title><rect x="199.0" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M199.0,332.0 V203.8 Q199.0,199.8 203.0,199.8 H223.0 Q227.0,199.8 227.0,203.8 V332.0 Z"/></g>
+<g><title>Incident 3, Meko OFF: 62.4s, 4 attempt(s), 4 human tap(s)</title><rect x="229.0" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M229.0,332.0 V113.0 Q229.0,109.0 233.0,109.0 H253.0 Q257.0,109.0 257.0,113.0 V332.0 Z"/></g>
+<text class="ink2" x="296.8" y="350" text-anchor="middle">4</text>
+<g><title>Incident 4, Meko ON: 53.4s, 1 attempt(s), applied from memory, no human</title><rect x="267.8" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M267.8,332.0 V145.2 Q267.8,141.2 271.8,141.2 H291.8 Q295.8,141.2 295.8,145.2 V332.0 Z"/></g>
+<g><title>Incident 4, Meko OFF: 73.4s, 4 attempt(s), 4 human tap(s)</title><rect x="297.8" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M297.8,332.0 V73.7 Q297.8,69.7 301.8,69.7 H321.8 Q325.8,69.7 325.8,73.7 V332.0 Z"/></g>
+<text class="ink2" x="365.6" y="350" text-anchor="middle">5</text>
+<g><title>Incident 5, Meko ON: 37s, 1 attempt(s), applied from memory, no human</title><rect x="336.6" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M336.6,332.0 V203.8 Q336.6,199.8 340.6,199.8 H360.6 Q364.6,199.8 364.6,203.8 V332.0 Z"/></g>
+<g><title>Incident 5, Meko OFF: 67.3s, 4 attempt(s), 4 human tap(s)</title><rect x="366.6" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M366.6,332.0 V95.5 Q366.6,91.5 370.6,91.5 H390.6 Q394.6,91.5 394.6,95.5 V332.0 Z"/></g>
+<text class="ink2" x="434.4" y="350" text-anchor="middle">6</text>
+<g><title>Incident 6, Meko ON: 41.3s, 1 attempt(s), applied from memory, no human</title><rect x="405.4" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M405.4,332.0 V188.4 Q405.4,184.4 409.4,184.4 H429.4 Q433.4,184.4 433.4,188.4 V332.0 Z"/></g>
+<g><title>Incident 6, Meko OFF: 60.9s, 4 attempt(s), 4 human tap(s)</title><rect x="435.4" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M435.4,332.0 V118.4 Q435.4,114.4 439.4,114.4 H459.4 Q463.4,114.4 463.4,118.4 V332.0 Z"/></g>
+<text class="ink2" x="503.2" y="350" text-anchor="middle">7</text>
+<g><title>Incident 7, Meko ON: 37.3s, 1 attempt(s), applied from memory, no human</title><rect x="474.2" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M474.2,332.0 V202.7 Q474.2,198.7 478.2,198.7 H498.2 Q502.2,198.7 502.2,202.7 V332.0 Z"/></g>
+<g><title>Incident 7, Meko OFF: 67s, 4 attempt(s), 4 human tap(s)</title><rect x="504.2" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M504.2,332.0 V96.6 Q504.2,92.6 508.2,92.6 H528.2 Q532.2,92.6 532.2,96.6 V332.0 Z"/></g>
+<text class="ink2" x="572.0" y="350" text-anchor="middle">8</text>
+<g><title>Incident 8, Meko ON: 44.6s, 1 attempt(s), applied from memory, no human</title><rect x="543.0" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M543.0,332.0 V176.6 Q543.0,172.6 547.0,172.6 H567.0 Q571.0,172.6 571.0,176.6 V332.0 Z"/></g>
+<g><title>Incident 8, Meko OFF: 59.3s, 4 attempt(s), 4 human tap(s)</title><rect x="573.0" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M573.0,332.0 V124.1 Q573.0,120.1 577.0,120.1 H597.0 Q601.0,120.1 601.0,124.1 V332.0 Z"/></g>
+<text class="ink2" x="640.8" y="350" text-anchor="middle">9</text>
+<g><title>Incident 9, Meko ON: 37s, 1 attempt(s), applied from memory, no human</title><rect x="611.8" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M611.8,332.0 V203.8 Q611.8,199.8 615.8,199.8 H635.8 Q639.8,199.8 639.8,203.8 V332.0 Z"/></g>
+<g><title>Incident 9, Meko OFF: 59.3s, 4 attempt(s), 4 human tap(s)</title><rect x="641.8" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M641.8,332.0 V124.1 Q641.8,120.1 645.8,120.1 H665.8 Q669.8,120.1 669.8,124.1 V332.0 Z"/></g>
+<text class="ink2" x="709.6" y="350" text-anchor="middle">10</text>
+<g><title>Incident 10, Meko ON: 50.8s, 1 attempt(s), applied from memory, no human</title><rect x="680.6" y="64" width="28.0" height="268" fill="transparent"/><path class="on" d="M680.6,332.0 V154.5 Q680.6,150.5 684.6,150.5 H704.6 Q708.6,150.5 708.6,154.5 V332.0 Z"/></g>
+<g><title>Incident 10, Meko OFF: 59.3s, 4 attempt(s), 4 human tap(s)</title><rect x="710.6" y="64" width="28.0" height="268" fill="transparent"/><path class="off" d="M710.6,332.0 V124.1 Q710.6,120.1 714.6,120.1 H734.6 Q738.6,120.1 738.6,124.1 V332.0 Z"/></g>
+<text class="ink2" x="400.0" y="372" text-anchor="middle">Incident number</text>
+<rect class="off" x="666" y="42" width="10" height="10" rx="2"/><text class="ink" x="681" y="51">Meko OFF</text>
+<rect class="on" x="595" y="42" width="10" height="10" rx="2"/><text class="ink" x="610" y="51">Meko ON</text>
+</svg>
